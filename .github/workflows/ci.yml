@@ -202,6 +202,9 @@ jobs:
         run: |
           if [ -f package-lock.json ]; then npm ci; else npm install; fi
 
+      - name: Frontend unit and component tests
+        run: npm test
+
       - name: Typecheck and build
         run: npm run build
 
