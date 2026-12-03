@@ -74,7 +74,7 @@ jobs:
         working-directory: backend
         run: alembic check
 
-      - name: Test backend including authorization and physics
+      - name: Test backend units and PostgreSQL integration
         working-directory: backend
         env:
           TEST_DATABASE_URL: postgresql+psycopg://pdm:pdm@localhost:5432/pdm
@@ -97,7 +97,11 @@ jobs:
           cache-dependency-path: ml/requirements.txt
 
       - name: Install dependencies
-        run: pip install -r ml/requirements.txt
+        run: pip install -r ml/requirements.txt pytest
+
+      - name: Test ML units
+        working-directory: ml
+        run: python -m pytest -q
 
       - name: Train model
         working-directory: ml

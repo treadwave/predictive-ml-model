@@ -180,8 +180,6 @@ def write_to_alerts_table(last_id):
                     connection.commit()
                     counter += 1
 
-                else: pass
-
             else:
                 severity = "critical"
 
@@ -193,8 +191,6 @@ def write_to_alerts_table(last_id):
                     connection.execute(query_fifth, {'equipment_id': data_ml_pred[i][1], 'ml_prediction_id': data_ml_pred[i][0], 'cycle': data_ml_pred[i][2], 'severity': severity, 'message': message})
                     connection.commit()
                     counter += 1
-
-                else: pass
 
         elapsed_ms = (time.perf_counter() - t0) * 1000
         logger.info("inserted %d rows in alerts in %.2f ms", counter, elapsed_ms)
