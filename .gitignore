@@ -5,3 +5,4 @@ __pycache__
 data_local
 data/processed/
 .ruff_cache
+results/
