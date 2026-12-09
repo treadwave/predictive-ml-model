@@ -1,9 +1,8 @@
 import pytest
-from pydantic import ValidationError
-
 from app.schemas.auth import CreateUserIn, LoginIn, ResetPasswordIn, SetActiveIn
 from app.schemas.equipment import StatusOut
 from app.schemas.predict import PredictIn
+from pydantic import ValidationError
 
 GOOD_PASSWORD = "Long password 1!"
 

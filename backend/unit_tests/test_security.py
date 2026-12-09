@@ -2,7 +2,6 @@ from datetime import UTC, datetime, timedelta
 
 import jwt
 import pytest
-
 from app.core import security
 from app.core.security import (
     ALGORITHM,

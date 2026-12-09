@@ -2,7 +2,6 @@ import asyncio
 
 import httpx
 import pytest
-
 from app.core.circuit_breaker import CircuitBreaker
 from app.integrations import telegram
 from app.integrations.telegram import Alert, format_message, send_telegram_alert

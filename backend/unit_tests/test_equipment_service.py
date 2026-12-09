@@ -2,10 +2,9 @@ from datetime import date
 from types import SimpleNamespace
 
 import pytest
-from fakes import FakeDB
-
 from app.services import equipment_service, predict_service
 from app.services.equipment_service import SENSOR_CODES, status_from_rul
+from fakes import FakeDB
 
 
 def prediction_row(**overrides):

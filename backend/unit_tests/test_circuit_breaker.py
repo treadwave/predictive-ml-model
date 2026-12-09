@@ -1,7 +1,6 @@
 from types import SimpleNamespace
 
 import pytest
-
 from app.core import circuit_breaker as module
 from app.core.circuit_breaker import CircuitBreaker
 
