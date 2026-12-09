@@ -1,8 +1,11 @@
 import os
 import random
 
+import gevent
 import requests
+from gevent.lock import Semaphore
 from locust import HttpUser, LoadTestShape, between, events, task
+from locust.exception import StopUser
 
 SLA_MS = {
     ("GET", "/equipment"): 200,
@@ -22,14 +25,15 @@ PROFILES = {
     "normal": [(300, 7, 1)],
     "stress": [(120, 7, 1), (240, 20, 2), (360, 40, 2), (480, 60, 2)],
     "spike": [(60, 7, 1), (120, 100, 50), (240, 7, 50)],
+    "breakpoint": [(60 * step, 200 * step, 20) for step in range(1, 11)],
 }
 
-state = {"token": None, "ids": []}
+state = {"token": None, "ids": [], "error": None}
+ready = Semaphore()
 
 
-@events.test_start.add_listener
-def prepare(environment, **kwargs):
-    host = environment.host.rstrip("/")
+def load_state(host):
+    host = host.rstrip("/")
     token = os.getenv("LOCUST_TOKEN")
     if not token:
         resp = requests.post(
@@ -38,20 +42,17 @@ def prepare(environment, **kwargs):
             timeout=10,
         )
         if resp.status_code != 200:
-            print(f"Не удалось войти: {resp.status_code} {resp.text}")
-            environment.runner.quit()
-            return
+            return f"Не удалось войти: {resp.status_code} {resp.text}"
         token = resp.json()["access_token"]
 
     resp = requests.get(f"{host}/equipment", headers={"Authorization": f"Bearer {token}"}, timeout=10)
     ids = [item["id"] for item in resp.json()] if resp.status_code == 200 else []
     if not ids:
-        print(f"Нет оборудования для теста: {resp.status_code} {resp.text[:200]}")
-        environment.runner.quit()
-        return
+        return f"Нет оборудования для теста: {resp.status_code} {resp.text[:200]}"
 
     state["token"] = token
     state["ids"] = ids
+    return None
 
 
 @events.quitting.add_listener
@@ -83,6 +84,14 @@ class Engineer(HttpUser):
     wait_time = between(1, 3)
 
     def on_start(self):
+        with ready:
+            if not state["ids"] and not state["error"]:
+                state["error"] = load_state(self.host)
+                if state["error"]:
+                    print(state["error"])
+        if state["error"]:
+            gevent.spawn(self.environment.runner.quit)
+            raise StopUser()
         self.client.headers["Authorization"] = f"Bearer {state['token']}"
 
     def eq_id(self):
