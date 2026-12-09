@@ -6,3 +6,5 @@ data_local
 data/processed/
 .ruff_cache
 results/
+.coverage
+.pytest_cache
